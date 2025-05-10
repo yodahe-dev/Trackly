@@ -1,75 +1,120 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { View, Text, TextInput, ScrollView, Image, TouchableOpacity } from 'react-native'
+import { useNavigation } from '@react-navigation/native'
+import { useState } from 'react'
+import Icon from 'react-native-vector-icons/FontAwesome'
+import PIC from '@/assets/images/pic.jpg'
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+const products = [
+  {
+    id: 1,
+    title: 'Ethiopian Coffee',
+    description: 'Premium Yirgacheffe Beans',
+    price: 499,
+    rating: 4.8,
+    verified: true,
+    seller: 'Alem Coffee',
+    sellerImg: PIC,
+    image: PIC, // local image
+  },
+]
 
-export default function HomeScreen() {
+export default function Home() {
+  const navigation = useNavigation()
+  const [cartCount, setCartCount] = useState(0)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const handleAddToCart = () => {
+    setCartCount(cartCount + 1)
+  }
+
+  const goToDetails = (product: any) => {
+    navigation.navigate('ProductDetails', { product })
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
-}
+    <View className="flex-1 bg-white">
+      {/* Navbar */}
+      <View className="flex-row justify-between items-center bg-gray-900 px-4 py-3">
+        <Text className="text-3xl text-orange-500 font-extrabold">COQU</Text>
+        <View className="relative">
+          <TouchableOpacity>
+            <Icon name="shopping-cart" size={24} color="white" />
+          </TouchableOpacity>
+          {cartCount > 0 && (
+            <View className="absolute -top-2 -right-2 bg-orange-500 rounded-full w-5 h-5 justify-center items-center">
+              <Text className="text-white text-xs">{cartCount}</Text>
+            </View>
+          )}
+        </View>
+      </View>
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+      {/* Hero Section with Image + Text */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3 px-2">
+        <View className="flex-row bg-orange-100 rounded-xl w-96 h-40 mr-3 items-center pr-10 shadow-lg overflow-hidden">
+          <View className="flex-1 p-3">
+            <Text className="text-orange-800 text-xl font-bold mb-1">Discover Local Products</Text>
+            <Text className="text-orange-700 text-sm">Fresh, authentic, and from local Ethiopian sellers.</Text>
+          </View>
+        <Image source={PIC} className="max-h-40 max-w-44 rounded-2xl" resizeMode="cover" />
+        </View>
+      </ScrollView>
+
+      {/* Search */}
+      <View className="flex-row items-center px-4 mt-4">
+        <View className="flex-1 flex-row items-center bg-gray-200 rounded-lg px-3 py-2">
+          <Icon name="search" size={18} color="#888" />
+          <TextInput
+            className="ml-2 flex-1 text-sm"
+            placeholder="Search products..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+        </View>
+      </View>
+
+      {/* Product List */}
+      <ScrollView className="mt-4 px-4">
+        {products.map(product => (
+          <TouchableOpacity
+            key={product.id}
+            className="bg-white rounded-lg mb-4 shadow border border-gray-200"
+            onPress={() => goToDetails(product)}
+          >
+            <Image
+              source={product.image} // FIXED: use direct image source
+              className="max-w-full max-h-40 rounded-t-lg"
+              resizeMode="cover"
+            />
+            <View className="p-3">
+              <Text className="text-lg font-semibold">{product.title}</Text>
+              <Text className="text-sm text-gray-600 mb-1">{product.description}</Text>
+              <View className="flex-row items-center mb-1">
+                <Icon name="star" size={16} color="#f59e0b" />
+                <Text className="ml-1 text-sm">{product.rating}</Text>
+                {product.verified && (
+                  <Text className="ml-2 text-xs text-green-600 font-bold">✔ Verified</Text>
+                )}
+              </View>
+              <Text className="text-orange-500 font-bold text-lg mb-2">ETB {product.price}</Text>
+
+              <View className="flex-row justify-between">
+                <TouchableOpacity
+                  onPress={handleAddToCart}
+                  className="bg-orange-500 px-3 py-1 rounded"
+                >
+                  <Text className="text-white text-sm font-semibold">Add to Cart</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('Checkout', { product })}
+                  className="border border-orange-500 px-3 py-1 rounded"
+                >
+                  <Text className="text-orange-500 text-sm font-semibold">Buy Now</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  )
+}
