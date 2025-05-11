@@ -1,8 +1,10 @@
-import { View, Text, TextInput, ScrollView, Image, TouchableOpacity } from 'react-native'
-import { useNavigation } from '@react-navigation/native'
-import { useState } from 'react'
-import Icon from 'react-native-vector-icons/FontAwesome'
-import PIC from '@/assets/images/pic.jpg'
+import { View, Text, TextInput, ScrollView, Image, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { useState, useEffect } from 'react';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import PIC from '@/assets/images/pic.jpg';
+import AsyncStorage from '@react-native-async-storage/async-storage'; // Import AsyncStorage
+import "@/global.css";
 
 const products = [
   {
@@ -14,22 +16,48 @@ const products = [
     verified: true,
     seller: 'Alem Coffee',
     sellerImg: PIC,
-    image: PIC, // local image
+    image: PIC,
   },
-]
+  // ... (remaining products)
+];
 
 export default function Home() {
-  const navigation = useNavigation()
-  const [cartCount, setCartCount] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
+  const navigation = useNavigation();
+  const [cartCount, setCartCount] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const loadCartCount = async () => {
+    try {
+      const storedCartCount = await AsyncStorage.getItem('cartCount');
+      if (storedCartCount !== null) {
+        setCartCount(parseInt(storedCartCount, 10)); 
+      }
+    } catch (error) {
+      console.error("Failed to load cart count:", error);
+    }
+  };
+
+  const saveCartCount = async (count) => {
+    try {
+      await AsyncStorage.setItem('cartCount', count.toString());
+    } catch (error) {
+      console.error("Failed to save cart count:", error);
+    }
+  };
+
+  useEffect(() => {
+    loadCartCount();
+  }, []);
 
   const handleAddToCart = () => {
-    setCartCount(cartCount + 1)
-  }
+    const newCount = cartCount + 1;
+    setCartCount(newCount);
+    saveCartCount(newCount); 
+  };
 
-  const goToDetails = (product: any) => {
-    navigation.navigate('ProductDetails', { product })
-  }
+  const goToDetails = (product) => {
+    navigation.navigate('ProductDetails', { product });
+  };
 
   return (
     <View className="flex-1 bg-white">
@@ -37,7 +65,9 @@ export default function Home() {
       <View className="flex-row justify-between items-center bg-gray-900 px-4 py-3">
         <Text className="text-3xl text-orange-500 font-extrabold">COQU</Text>
         <View className="relative">
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('MyCart')} 
+          >
             <Icon name="shopping-cart" size={24} color="white" />
           </TouchableOpacity>
           {cartCount > 0 && (
@@ -49,15 +79,21 @@ export default function Home() {
       </View>
 
       {/* Hero Section with Image + Text */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3 px-2">
-        <View className="flex-row bg-orange-100 rounded-xl w-96 h-40 mr-3 items-center pr-10 shadow-lg overflow-hidden">
-          <View className="flex-1 p-3">
-            <Text className="text-orange-800 text-xl font-bold mb-1">Discover Local Products</Text>
-            <Text className="text-orange-700 text-sm">Fresh, authentic, and from local Ethiopian sellers.</Text>
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3 px-2">
+          <View className="flex-row bg-orange-100 rounded-xl w-96 h-40 mr-3 items-center pr-10 shadow-lg overflow-hidden">
+            <View className="flex-1 p-3">
+              <Text className="text-orange-800 text-xl font-bold mb-1">Discover Local Products</Text>
+              <Text className="text-orange-700 text-sm">Fresh, authentic, and from local Ethiopian sellers.</Text>
+            </View>
+            <Image 
+              source={PIC} 
+              className="w-44 h-40 rounded-2xl object-cover" 
+              style={{ maxHeight: 160, maxWidth: 180 }} 
+            />
           </View>
-        <Image source={PIC} className="max-h-40 max-w-44 rounded-2xl" resizeMode="cover" />
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </View>
 
       {/* Search */}
       <View className="flex-row items-center px-4 mt-4">
@@ -74,16 +110,16 @@ export default function Home() {
 
       {/* Product List */}
       <ScrollView className="mt-4 px-4">
-        {products.map(product => (
+        {products.filter(product => product.title.toLowerCase().includes(searchQuery.toLowerCase())).map(product => (
           <TouchableOpacity
             key={product.id}
-            className="bg-white rounded-lg mb-4 shadow border border-gray-200"
+            className="bg-white rounded-lg mb-4 shadow border border-gray-200 h-[350px]"
             onPress={() => goToDetails(product)}
           >
             <Image
-              source={product.image} // FIXED: use direct image source
-              className="max-w-full max-h-40 rounded-t-lg"
-              resizeMode="cover"
+              source={product.image}
+              className="w-full h-96 rounded-t-lg object-cover"
+              style={{ maxHeight: 200, }} 
             />
             <View className="p-3">
               <Text className="text-lg font-semibold">{product.title}</Text>
@@ -116,5 +152,5 @@ export default function Home() {
         ))}
       </ScrollView>
     </View>
-  )
+  );
 }
