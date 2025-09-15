@@ -1,74 +1,109 @@
 import { Tabs } from 'expo-router';
-import React from 'react';
-import { Platform } from 'react-native';
-import { Ionicons, MaterialCommunityIcons, FontAwesome } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { View, Text, Platform } from 'react-native';
 
-import TabBarBackground from '@/components/ui/TabBarBackground';
-import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
-import { HapticTab } from '@/components/HapticTab';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+const TabLayout = () => {
   return (
     <Tabs
       screenOptions={{
+        tabBarShowLabel: true,
+        tabBarActiveTintColor: '#4F46E5', // Modern deep blue accent
+        tabBarInactiveTintColor: '#A1A1AA',
         headerShown: false,
-        tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        tabBarStyle: Platform.select({
-          ios: { position: 'absolute' },
-          default: {},
-        }),
+        tabBarStyle: {
+          position: 'absolute',
+          backgroundColor: '#232339ff', // Dark neutral base
+          borderTopWidth: 0,
+          height: 70,
+          marginHorizontal: 20,
+          marginBottom: Platform.OS === 'ios' ? 25 : 15,
+          borderRadius: 100,
+          paddingBottom: 10,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
+          elevation: 5,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '500',
+        },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size ?? 28} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <View className="items-center justify-center">
+              <Ionicons
+                name={focused ? 'home' : 'home-outline'}
+                size={size}
+                color={color}
+              />
+            </View>
           ),
         }}
       />
+
       <Tabs.Screen
-        name="categories"
+        name="habits"
         options={{
-          title: 'Categories',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="view-grid" size={size ?? 28} color={color} />
+          title: 'Habits',
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialCommunityIcons
+              name={focused ? 'calendar-check' : 'calendar-check-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
+
       <Tabs.Screen
-        name="post"
+        name="finance"
         options={{
-          title: '',
-          tabBarIcon: ({ color }) => (
-            <FontAwesome name="plus-circle" size={36} color={color} />
+          title: 'Finance',
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialCommunityIcons
+              name={focused ? 'wallet' : 'wallet-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
+
       <Tabs.Screen
-        name="inbox"
+        name="journal"
         options={{
-          title: 'Inbox',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="mail" size={size ?? 28} color={color} />
+          title: 'Journal',
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialCommunityIcons
+              name={focused ? 'book' : 'notebook-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
+
       <Tabs.Screen
-        name="profile"
+        name="statistics"
         options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-circle" size={size ?? 28} color={color} />
+          title: 'Stats',
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialCommunityIcons
+              name={focused ? 'chart-line' : 'chart-line'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
     </Tabs>
   );
-}
+};
+
+export default TabLayout;
