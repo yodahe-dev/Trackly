@@ -1,23 +1,23 @@
 import { Tabs } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { View, Text, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
 
 const TabLayout = () => {
   return (
     <Tabs
       screenOptions={{
         tabBarShowLabel: true,
-        tabBarActiveTintColor: '#4F46E5', // Modern deep blue accent
-        tabBarInactiveTintColor: '#A1A1AA',
+        tabBarActiveTintColor: '#dc00f0ff', // brand primary color
+        tabBarInactiveTintColor: '#0cc928ff', // secondary text color
         headerShown: false,
         tabBarStyle: {
           position: 'absolute',
-          backgroundColor: '#232339ff', // Dark neutral base
+          backgroundColor: '#232339ff', // dark base
           borderTopWidth: 0,
           height: 70,
           marginHorizontal: 20,
           marginBottom: Platform.OS === 'ios' ? 25 : 15,
-          borderRadius: 100,
+          borderRadius: 50, // very curved
           paddingBottom: 10,
           shadowColor: '#000',
           shadowOffset: { width: 0, height: 8 },
